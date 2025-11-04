@@ -1,0 +1,47 @@
+@model IEnumerable<QuanLyCaPheMVC.Models.Ban>
+@using QuanLyCaPheMVC.Helpers
+
+@{
+    ViewData["Title"] = "Quản lý bàn";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-table"></i> Quản lý bàn</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Thêm bàn
+    </a>
+</div>
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        var isTrong = item.TrangThai == "trong";
+        var trangThaiDisplay = StatusHelper.GetBanTrangThaiDisplay(item.TrangThai);
+        <div class="col-md-3 mb-3">
+            <div class="card @(isTrong ? "border-success" : "border-danger")">
+                <div class="card-body text-center">
+                    <h5 class="card-title">@item.TenBan</h5>
+                    <p class="card-text">
+                        @if (isTrong)
+                        {
+                            <span class="badge bg-success">@trangThaiDisplay</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">@trangThaiDisplay</span>
+                        }
+                    </p>
+                    <div class="btn-group" role="group">
+                        <a asp-action="Edit" asp-route-id="@item.MaBan" class="btn btn-sm btn-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@item.MaBan" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+

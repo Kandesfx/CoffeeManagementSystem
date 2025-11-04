@@ -1,0 +1,127 @@
+@model QuanLyCaPheMVC.Models.HoaDon
+@using QuanLyCaPheMVC.Helpers
+
+@{
+    ViewData["Title"] = "Tách bàn";
+    var ban = ViewBag.Ban as QuanLyCaPheMVC.Models.Ban;
+    var banTrong = ViewBag.BanTrong as List<QuanLyCaPheMVC.Models.Ban>;
+}
+
+<h2><i class="bi bi-scissors"></i> Tách bàn @ban?.TenBan</h2>
+<hr />
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.ChiTietHDs.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Bàn này không có món nào để tách.
+    </div>
+}
+else if (banTrong == null || !banTrong.Any())
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle"></i> Không có bàn trống để tách sang. Vui lòng tạo bàn mới hoặc đợi bàn khác trống.
+    </div>
+}
+else
+{
+    <form asp-action="TachBan" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="maBanGoc" value="@ban.MaBan" />
+
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <label for="maBanDich" class="form-label">Chọn bàn đích (bàn trống để chuyển món sang)</label>
+                <select name="maBanDich" id="maBanDich" class="form-select" required>
+                    <option value="">-- Chọn bàn trống --</option>
+                    @foreach (var b in banTrong)
+                    {
+                        <option value="@b.MaBan">@b.TenBan</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Chọn món để tách sang bàn đích</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAll" /></th>
+                            <th>Sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Trạng thái</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ct in Model.ChiTietHDs)
+                        {
+                            var isDangPha = ct.TrangThai == "dangpha";
+                            <tr class="@(isDangPha ? "table-warning" : "")">
+                                <td>
+                                    <input type="checkbox" name="maSPs" value="@ct.MaSP" 
+                                        @(isDangPha ? "disabled" : "") />
+                                </td>
+                                <td>@ct.SanPham?.TenSP</td>
+                                <td>@ct.SoLuong</td>
+                                <td>@ct.DonGia.ToString("N0") đ</td>
+                                <td>
+                                    <span class="badge @(ct.TrangThai == "dangcho" ? "bg-warning" : ct.TrangThai == "dangpha" ? "bg-info" : "bg-success")">
+                                        @StatusHelper.GetChiTietHDTrangThaiDisplay(ct.TrangThai)
+                                    </span>
+                                    @if (isDangPha)
+                                    {
+                                        <small class="text-danger">(Không thể tách)</small>
+                                    }
+                                </td>
+                                <td>@((ct.SoLuong * ct.DonGia).ToString("N0")) đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="alert alert-warning">
+                    <strong>Lưu ý:</strong>
+                    <ul class="mb-0">
+                        <li>Chỉ có thể tách các món chưa được pha chế tiếp nhận (chưa ở trạng thái "đang pha").</li>
+                        <li>Nếu tách hết món, bàn gốc sẽ trở về trạng thái "trống".</li>
+                        <li>Nếu đơn gốc đã xác nhận, bạn cần xác nhận lại sau khi tách.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-scissors"></i> Thực hiện Tách bàn
+            </button>
+            <a asp-action="ChonBan" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        document.getElementById('selectAll').addEventListener('change', function(e) {
+            var checkboxes = document.querySelectorAll('input[name="maSPs"]:not(:disabled)');
+            for (var i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = e.target.checked;
+            }
+        });
+    </script>
+}
+

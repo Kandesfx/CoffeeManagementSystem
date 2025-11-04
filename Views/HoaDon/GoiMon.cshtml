@@ -1,0 +1,211 @@
+@using QuanLyCaPheMVC.Helpers
+@{
+    ViewData["Title"] = "Gọi món";
+    var hoaDon = ViewBag.HoaDon as QuanLyCaPheMVC.Models.HoaDon;
+    var sanPhams = ViewBag.SanPhams as List<QuanLyCaPheMVC.Models.SanPham>;
+    var tenCV = ViewBag.TenCV as string;
+}
+
+<h2><i class="bi bi-cart-plus"></i> Gọi món - @hoaDon.Ban?.TenBan</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <h4>Sản phẩm</h4>
+        @{
+            var tenCVForProduct = ViewBag.TenCV as string ?? "";
+            var tenCVProductLower = tenCVForProduct.Trim().ToLower();
+            var isOrderForProduct = tenCVProductLower == "order";
+            var isAdminForProduct = tenCVProductLower == "admin";
+            var canAddProduct = (isOrderForProduct || isAdminForProduct) && hoaDon.TrangThai == "chuathanhtoan";
+        }
+        <div class="row">
+            @foreach (var sp in sanPhams)
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">@sp.TenSP</h6>
+                            <p class="card-text text-muted">@sp.DanhMuc?.TenDM</p>
+                            <p class="card-text"><strong>@sp.Gia.ToString("N0") đ</strong></p>
+                            @if (canAddProduct)
+                            {
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="soluong_@sp.MaSP" value="1" min="1" />
+                                    <button class="btn btn-primary" onclick="themMon(@hoaDon.MaHD, @sp.MaSP)">
+                                        <i class="bi bi-plus-circle"></i> Thêm
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted"><small>Chỉ xem</small></p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Hóa đơn #@hoaDon.MaHD</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Bàn:</strong> @hoaDon.Ban?.TenBan</p>
+                <p><strong>Ngày:</strong> @hoaDon.NgayLap.ToString("dd/MM/yyyy HH:mm")</p>
+                <hr />
+                <h6>Chi tiết:</h6>
+                <div id="chitiet-container">
+                    @{
+                        var tenCVNormalized = tenCV?.Trim() ?? "";
+                        var tenCVLower = tenCVNormalized.ToLower();
+                        var isOrder = tenCVLower == "order";
+                        var isAdmin = tenCVLower == "admin";
+                        var canEdit = isOrder || isAdmin;
+                    }
+                    @foreach (var ct in hoaDon.ChiTietHDs)
+                    {
+                        var ctId = $"ct_{ct.MaHD}_{ct.MaSP}";
+                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded" id="@ctId">
+                            <div class="flex-grow-1">
+                                <small class="fw-bold">@ct.SanPham?.TenSP</small><br />
+                                <small class="text-muted">@ct.SoLuong x @ct.DonGia.ToString("N0") đ</small><br />
+                                <span class="badge @(ct.TrangThai == "dangcho" ? "bg-warning" : ct.TrangThai == "dangpha" ? "bg-info" : "bg-success")">
+                                    @StatusHelper.GetChiTietHDTrangThaiDisplay(ct.TrangThai)
+                                </span>
+                            </div>
+                            <div class="text-end">
+                                <strong>@((ct.SoLuong * ct.DonGia).ToString("N0")) đ</strong>
+                                @if (canEdit && hoaDon.TrangThai == "chuathanhtoan")
+                                {
+                                    // Chỉ cho phép xóa món nếu chưa được pha chế tiếp nhận (chưa dangpha hoặc daxong)
+                                    var coTheXoa = ct.TrangThai != "dangpha" && ct.TrangThai != "daxong";
+                                    if (coTheXoa)
+                                    {
+                                        <button class="btn btn-sm btn-danger ms-2" onclick="xoaChiTiet(@ct.MaHD, @ct.MaSP)" title="Xóa món">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary ms-2" title="Không thể xóa - Pha chế đã tiếp nhận">
+                                            <i class="bi bi-lock"></i>
+                                        </span>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+                <hr />
+                @if (hoaDon.Daxacnhan)
+                {
+                    <div class="alert alert-info mb-2">
+                        <i class="bi bi-check-circle"></i> <strong>Đã xác nhận</strong> - Pha chế đã nhận đơn
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-2">
+                        <i class="bi bi-clock"></i> <strong>Chưa xác nhận</strong> - Chưa gửi cho pha chế
+                    </div>
+                }
+                <div class="d-flex justify-content-between">
+                    <h5>Tổng tiền:</h5>
+                    <h5 id="tongtien">@hoaDon.TongTien.ToString("N0") đ</h5>
+                </div>
+                @{
+                    var isThuNgan = tenCVLower == "thu ngân" || tenCVLower == "thu ngan";
+                }
+                @if ((isOrder || isAdmin) && hoaDon.TrangThai == "chuathanhtoan" && !hoaDon.Daxacnhan && hoaDon.ChiTietHDs.Any())
+                {
+                    <form asp-action="XacNhanDon" asp-route-maHD="@hoaDon.MaHD" method="post" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-check-circle"></i> Xác nhận đơn (Gửi cho pha chế)
+                        </button>
+                    </form>
+                }
+                @if (hoaDon.Daxacnhan && (isOrder || isAdmin))
+                {
+                    <div class="alert alert-info mb-2 mt-2">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Lưu ý:</strong> Nếu thêm hoặc xóa món, bạn cần xác nhận lại đơn để gửi cho pha chế.
+                    </div>
+                }
+                @if ((isThuNgan || isAdmin) && hoaDon.TrangThai == "chuathanhtoan")
+                {
+                    <a asp-action="ThanhToan" asp-route-id="@hoaDon.MaHD" class="btn btn-success w-100 mt-3">
+                        <i class="bi bi-check-circle"></i> Thanh toán
+                    </a>
+                }
+                @if ((isOrder || isAdmin) && hoaDon.TrangThai == "chuathanhtoan" && !hoaDon.Daxacnhan)
+                {
+                    <form asp-action="HuyPhucVu" asp-route-maHD="@hoaDon.MaHD" method="post" class="mt-2" onsubmit="return confirm('Bạn có chắc muốn hủy phục vụ bàn này? Tất cả món đã gọi sẽ bị xóa.');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="bi bi-x-circle"></i> Hủy phục vụ
+                        </button>
+                    </form>
+                }
+                <a asp-controller="Ban" asp-action="ChonBan" class="btn btn-secondary w-100 mt-2">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function themMon(maHD, maSP) {
+            var soLuong = parseInt($('#soluong_' + maSP).val());
+            if (soLuong < 1) {
+                alert('Số lượng phải lớn hơn 0');
+                return;
+            }
+            
+            $.ajax({
+                url: '@Url.Action("ThemMonVaoHD", "HoaDon")',
+                type: 'POST',
+                data: { maHD: maHD, maSP: maSP, soLuong: soLuong },
+                success: function(result) {
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra');
+                }
+            });
+        }
+        
+        function xoaChiTiet(maHD, maSP) {
+            if (!confirm('Bạn có chắc muốn xóa món này?')) return;
+            
+            $.ajax({
+                url: '@Url.Action("XoaChiTiet", "HoaDon")',
+                type: 'POST',
+                data: { maHD: maHD, maSP: maSP },
+                success: function(result) {
+                    if (result.success) {
+                        $('#ct_' + maHD + '_' + maSP).remove();
+                        $('#tongtien').text(result.tongTien.toLocaleString('vi-VN') + ' đ');
+                        location.reload();
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra');
+                }
+            });
+        }
+    </script>
+}
+

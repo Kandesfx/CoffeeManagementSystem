@@ -1,0 +1,27 @@
+@model QuanLyCaPheMVC.Models.ChucVu
+
+@{
+    ViewData["Title"] = "Xóa chức vụ";
+}
+
+<h2><i class="bi bi-trash"></i> Xóa chức vụ</h2>
+<hr />
+
+<h3>Bạn có chắc chắn muốn xóa chức vụ này?</h3>
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">Tên chức vụ</dt>
+        <dd class="col-sm-10">@Model.TenCV</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="MaCV" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Xóa
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </form>
+</div>
+

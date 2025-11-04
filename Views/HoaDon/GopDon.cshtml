@@ -1,0 +1,110 @@
+@model IEnumerable<QuanLyCaPheMVC.Models.HoaDon>
+@using QuanLyCaPheMVC.Helpers
+
+@{
+    ViewData["Title"] = "Gộp đơn";
+}
+
+<h2><i class="bi bi-arrow-left-right"></i> Gộp đơn</h2>
+<hr />
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Không có hóa đơn chưa thanh toán để gộp.
+    </div>
+}
+else
+{
+    <form asp-action="GopDon" method="post" id="gopDonForm">
+        @Html.AntiForgeryToken()
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Chọn hóa đơn 1 (Hóa đơn chính)</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var hd in Model)
+                        {
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" name="maHD1" id="hd1_@hd.MaHD" value="@hd.MaHD" required>
+                                <label class="form-check-label" for="hd1_@hd.MaHD">
+                                    <strong>Hóa đơn #@hd.MaHD</strong> - Bàn @hd.Ban?.TenBan<br />
+                                    <small class="text-muted">
+                                        @hd.ChiTietHDs.Count món - @hd.TongTien.ToString("N0") đ
+                                    </small>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">Chọn hóa đơn 2 (Hóa đơn sẽ được gộp vào)</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var hd in Model)
+                        {
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" name="maHD2" id="hd2_@hd.MaHD" value="@hd.MaHD" required>
+                                <label class="form-check-label" for="hd2_@hd.MaHD">
+                                    <strong>Hóa đơn #@hd.MaHD</strong> - Bàn @hd.Ban?.TenBan<br />
+                                    <small class="text-muted">
+                                        @hd.ChiTietHDs.Count món - @hd.TongTien.ToString("N0") đ
+                                    </small>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-warning mt-3">
+            <i class="bi bi-exclamation-triangle"></i> 
+            <strong>Lưu ý:</strong> Hóa đơn 2 sẽ được gộp vào hóa đơn 1 và bị xóa. Tất cả món trong hóa đơn 2 sẽ chuyển sang hóa đơn 1.
+        </div>
+        <div class="mt-3">
+            <button type="submit" class="btn btn-warning" onclick="return confirm('Bạn có chắc muốn gộp 2 hóa đơn này?');">
+                <i class="bi bi-arrow-left-right"></i> Gộp đơn
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        document.getElementById('gopDonForm')?.addEventListener('submit', function(e) {
+            var hd1 = document.querySelector('input[name="maHD1"]:checked')?.value;
+            var hd2 = document.querySelector('input[name="maHD2"]:checked')?.value;
+            
+            if (hd1 === hd2) {
+                e.preventDefault();
+                alert('Không thể gộp cùng một hóa đơn!');
+                return false;
+            }
+        });
+    </script>
+}
+

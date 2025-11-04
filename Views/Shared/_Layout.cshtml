@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản Lý Cà Phê</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+    @using QuanLyCaPheMVC.Helpers
+    @{
+        // Đọc từ ViewBag hoặc Session để đảm bảo luôn có dữ liệu
+        var hoTen = ViewBag.HoTen as string ?? SessionHelper.GetHoTen(Context.Session);
+        var tenCV = ViewBag.TenCV as string ?? SessionHelper.GetTenCV(Context.Session);
+        var isLoggedIn = SessionHelper.IsLoggedIn(Context.Session) && !string.IsNullOrEmpty(hoTen);
+        
+        // Debug: Đảm bảo tenCV không null và trim khoảng trắng
+        if (!string.IsNullOrEmpty(tenCV))
+        {
+            tenCV = tenCV.Trim();
+        }
+    }
+    
+    @if (isLoggedIn)
+    {
+        <header>
+            <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+                <div class="container-fluid">
+                    <a class="navbar-brand" asp-controller="SanPham" asp-action="Index">
+                        <i class="bi bi-cup-hot"></i> Quản Lý Cà Phê
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="SanPham" asp-action="Index">
+                                    <i class="bi bi-house"></i> Trang chủ
+                                </a>
+                            </li>
+                            
+                            @* Admin: Tất cả menu (match với database: "admin" hoặc "Admin") *@
+                            @if (!string.IsNullOrEmpty(tenCV) && 
+                                (tenCV.Equals("Admin", StringComparison.OrdinalIgnoreCase) || 
+                                 tenCV.Equals("admin", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="navbarQuanLy" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-gear"></i> Quản lý
+                                    </a>
+                                    <ul class="dropdown-menu" aria-labelledby="navbarQuanLy">
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="NguoiDung" asp-action="Index">
+                                                <i class="bi bi-people"></i> Nhân viên
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="ChucVu" asp-action="Index">
+                                                <i class="bi bi-briefcase"></i> Chức vụ
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="SanPham" asp-action="Index">
+                                                <i class="bi bi-box"></i> Sản phẩm
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="DanhMuc" asp-action="Index">
+                                                <i class="bi bi-tags"></i> Danh mục
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Ban" asp-action="Index">
+                                                <i class="bi bi-table"></i> Bàn
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Ban" asp-action="ChonBan">
+                                        <i class="bi bi-hand-index"></i> Chọn bàn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="HoaDon" asp-action="Index">
+                                        <i class="bi bi-receipt"></i> Hóa đơn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="PhaChe" asp-action="Index">
+                                        <i class="bi bi-cup-straw"></i> Pha chế
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="ThongKe" asp-action="Index">
+                                        <i class="bi bi-bar-chart"></i> Thống kê
+                                    </a>
+                                </li>
+                            }
+                            
+                                @* Thu ngân: Hóa đơn, Thống kê (không được chọn bàn) *@
+                                @if (!string.IsNullOrEmpty(tenCV) && 
+                                    (tenCV.Equals("Thu ngân", StringComparison.OrdinalIgnoreCase) || 
+                                     tenCV.Equals("thu ngan", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="HoaDon" asp-action="Index">
+                                        <i class="bi bi-receipt"></i> Hóa đơn
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="ThongKe" asp-action="Index">
+                                        <i class="bi bi-bar-chart"></i> Thống kê
+                                    </a>
+                                </li>
+                            }
+                            
+                                @* Order: Chọn bàn *@
+                                @if (!string.IsNullOrEmpty(tenCV) && 
+                                    (tenCV.Equals("Order", StringComparison.OrdinalIgnoreCase) || 
+                                     tenCV.Equals("order", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Ban" asp-action="ChonBan">
+                                        <i class="bi bi-table"></i> Chọn bàn
+                                    </a>
+                                </li>
+                            }
+                            
+                                @* Pha chế: Pha chế *@
+                                @if (!string.IsNullOrEmpty(tenCV) && 
+                                    (tenCV.Equals("Pha chế", StringComparison.OrdinalIgnoreCase) || 
+                                     tenCV.Equals("pha che", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="PhaChe" asp-action="Index">
+                                        <i class="bi bi-cup-straw"></i> Pha chế
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                        <ul class="navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i> @hoTen (@tenCV)
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Auth" asp-action="Logout">
+                                            <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+    }
+    
+    <div class="container-fluid mt-3">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted mt-5">
+        <div class="container-fluid text-center py-3">
+            &copy; 2025 - Quản Lý Cà Phê MVC
+        </div>
+    </footer>
+    
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

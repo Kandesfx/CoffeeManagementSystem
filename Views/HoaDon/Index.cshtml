@@ -1,0 +1,110 @@
+@model IEnumerable<QuanLyCaPheMVC.Models.HoaDon>
+@using QuanLyCaPheMVC.Helpers
+
+@{
+    ViewData["Title"] = "Quản lý hóa đơn";
+}
+
+@{
+    var tenCVHoaDon = ViewBag.TenCV as string ?? "";
+    var isAdminHoaDon = !string.IsNullOrEmpty(tenCVHoaDon) && 
+                        (tenCVHoaDon.Trim().Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+                         tenCVHoaDon.Trim().Equals("admin", StringComparison.OrdinalIgnoreCase));
+    var isThuNganHoaDon = !string.IsNullOrEmpty(tenCVHoaDon) && 
+                          (tenCVHoaDon.Trim().Equals("Thu ngân", StringComparison.OrdinalIgnoreCase) ||
+                           tenCVHoaDon.Trim().Equals("thu ngan", StringComparison.OrdinalIgnoreCase));
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-receipt"></i> Quản lý hóa đơn</h2>
+    <div>
+        @if (isThuNganHoaDon || isAdminHoaDon)
+        {
+            <a asp-action="GopDon" class="btn btn-warning me-2">
+                <i class="bi bi-arrow-left-right"></i> Gộp đơn
+            </a>
+        }
+        @if (isAdminHoaDon)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Tạo hóa đơn mới
+            </a>
+        }
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Mã HD</th>
+                <th>Bàn</th>
+                <th>Người lập</th>
+                <th>Ngày lập</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.MaHD</td>
+                    <td>@item.Ban?.TenBan</td>
+                    <td>@item.NguoiDung?.HoTen</td>
+                    <td>@item.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.TongTien.ToString("N0") đ</td>
+                    <td>
+                        @{
+                            var trangThaiDisplay = StatusHelper.GetHoaDonTrangThaiDisplay(item.TrangThai);
+                        }
+                        @if (item.TrangThai == "dathanhtoan")
+                        {
+                            <span class="badge bg-success">@trangThaiDisplay</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning">@trangThaiDisplay</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.MaHD" class="btn btn-sm btn-info">
+                            <i class="bi bi-eye"></i> Chi tiết
+                        </a>
+                        @if ((isThuNganHoaDon || isAdminHoaDon) && item.TrangThai == "chuathanhtoan")
+                        {
+                            var chiTietChuaXong = item.ChiTietHDs?.Any(c => c.TrangThai != "daxong") ?? false;
+                            var chiTietDaXong = item.ChiTietHDs?.Count(c => c.TrangThai == "daxong") ?? 0;
+                            
+                            @if (chiTietChuaXong)
+                            {
+                                <span class="badge bg-warning me-1" title="Có món chưa xong - không thể thanh toán">
+                                    <i class="bi bi-exclamation-triangle"></i> Chưa thể thanh toán
+                                </span>
+                                <a asp-action="TachDon" asp-route-id="@item.MaHD" class="btn btn-sm btn-warning" title="Tách bill để thanh toán phần đã xong">
+                                    <i class="bi bi-scissors"></i> Tách bill (@chiTietDaXong món xong)
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="ThanhToan" asp-route-id="@item.MaHD" class="btn btn-sm btn-success">
+                                    <i class="bi bi-credit-card"></i> Thanh toán
+                                </a>
+                                <a asp-action="TachDon" asp-route-id="@item.MaHD" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-scissors"></i> Tách đơn
+                                </a>
+                            }
+                        }
+                        @if (isThuNganHoaDon || isAdminHoaDon)
+                        {
+                            <a asp-action="XuatHoaDon" asp-route-id="@item.MaHD" asp-route-format="pdf" target="_blank" class="btn btn-sm btn-secondary">
+                                <i class="bi bi-file-pdf"></i> Xuất PDF
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+

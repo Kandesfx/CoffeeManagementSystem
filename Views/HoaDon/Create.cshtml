@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Chọn bàn";
+}
+
+<h2><i class="bi bi-plus-circle"></i> Tạo hóa đơn mới - Chọn bàn</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div class="mb-3">
+                <label for="maBan" class="form-label">Chọn bàn trống</label>
+                <select name="maBan" id="maBan" class="form-select" required>
+                    <option value="">-- Chọn bàn --</option>
+                    @foreach (var ban in ViewBag.MaBan as SelectList)
+                    {
+                        <option value="@ban.Value">@ban.Text</option>
+                    }
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Tiếp tục
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+

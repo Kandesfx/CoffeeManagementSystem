@@ -1,0 +1,144 @@
+@{
+    ViewData["Title"] = "Thêm món";
+    var hoaDon = ViewBag.HoaDon as QuanLyCaPheMVC.Models.HoaDon;
+    var sanPhams = ViewBag.SanPhams as List<QuanLyCaPheMVC.Models.SanPham>;
+}
+
+<h2><i class="bi bi-cart-plus"></i> Thêm món - @hoaDon.Ban?.TenBan</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <h4>Sản phẩm</h4>
+        <div class="row">
+            @foreach (var sp in sanPhams)
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">@sp.TenSP</h6>
+                            <p class="card-text text-muted">@sp.DanhMuc?.TenDM</p>
+                            <p class="card-text"><strong>@sp.Gia.ToString("N0") đ</strong></p>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="soluong_@sp.MaSP" value="1" min="1" />
+                                <button class="btn btn-primary" onclick="themMon(@hoaDon.MaHD, @sp.MaSP)">
+                                    <i class="bi bi-plus-circle"></i> Thêm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Hóa đơn #@hoaDon.MaHD</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Bàn:</strong> @hoaDon.Ban?.TenBan</p>
+                <p><strong>Ngày:</strong> @hoaDon.NgayLap.ToString("dd/MM/yyyy HH:mm")</p>
+                <hr />
+                <h6>Chi tiết:</h6>
+                <div id="chitiet-container">
+                    @foreach (var ct in hoaDon.ChiTietHDs)
+                    {
+                        var ctId = $"ct_{ct.MaHD}_{ct.MaSP}";
+                        <div class="d-flex justify-content-between align-items-center mb-2" id="@ctId">
+                            <div>
+                                <small>@ct.SanPham?.TenSP</small><br />
+                                <small class="text-muted">@ct.SoLuong x @ct.DonGia.ToString("N0") đ</small>
+                            </div>
+                            <div>
+                                <strong>@((ct.SoLuong * ct.DonGia).ToString("N0")) đ</strong>
+                                <button class="btn btn-sm btn-danger ms-2" onclick="xoaChiTiet(@ct.MaHD, @ct.MaSP)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <h5>Tổng tiền:</h5>
+                    <h5 id="tongtien">@hoaDon.TongTien.ToString("N0") đ</h5>
+                </div>
+                <button class="btn btn-success w-100 mt-3" onclick="thanhToan(@hoaDon.MaHD)">
+                    <i class="bi bi-check-circle"></i> Thanh toán
+                </button>
+                <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function themMon(maHD, maSP) {
+            var soLuong = parseInt($('#soluong_' + maSP).val());
+            if (soLuong < 1) {
+                alert('Số lượng phải lớn hơn 0');
+                return;
+            }
+            
+            $.ajax({
+                url: '@Url.Action("ThemMonVaoHD", "HoaDon")',
+                type: 'POST',
+                data: { maHD: maHD, maSP: maSP, soLuong: soLuong },
+                success: function(result) {
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra');
+                }
+            });
+        }
+        
+        function xoaChiTiet(maHD, maSP) {
+            if (!confirm('Bạn có chắc muốn xóa món này?')) return;
+            
+            $.ajax({
+                url: '@Url.Action("XoaChiTiet", "HoaDon")',
+                type: 'POST',
+                data: { maHD: maHD, maSP: maSP },
+                success: function(result) {
+                    if (result.success) {
+                        $('#ct_' + maHD + '_' + maSP).remove();
+                        $('#tongtien').text(result.tongTien.toLocaleString('vi-VN') + ' đ');
+                        location.reload();
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra');
+                }
+            });
+        }
+        
+        function thanhToan(maHD) {
+            if (!confirm('Xác nhận thanh toán hóa đơn này?')) return;
+            
+            $.ajax({
+                url: '@Url.Action("ThanhToan", "HoaDon")',
+                type: 'POST',
+                data: { maHD: maHD },
+                success: function() {
+                    window.location.href = '@Url.Action("Index", "HoaDon")';
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra');
+                }
+            });
+        }
+    </script>
+}
+

@@ -1,0 +1,59 @@
+@model QuanLyCaPheMVC.Models.SanPham
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm";
+}
+
+<h2><i class="bi bi-plus-circle"></i> Thêm sản phẩm</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="mb-3">
+                <label asp-for="TenSP" class="form-label"></label>
+                <input asp-for="TenSP" class="form-control" />
+                <span asp-validation-for="TenSP" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="MaDM" class="form-label"></label>
+                <select asp-for="MaDM" class="form-select" asp-items="ViewBag.MaDM">
+                    <option value="">-- Chọn danh mục --</option>
+                </select>
+                <span asp-validation-for="MaDM" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Gia" class="form-label"></label>
+                <input asp-for="Gia" class="form-control" type="number" step="1" min="0" />
+                <span asp-validation-for="Gia" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="TrangThai" class="form-label"></label>
+                <select asp-for="TrangThai" class="form-select">
+                    <option value="conhang">Còn hàng</option>
+                    <option value="hethang">Hết hàng</option>
+                </select>
+                <span asp-validation-for="TrangThai" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Lưu
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

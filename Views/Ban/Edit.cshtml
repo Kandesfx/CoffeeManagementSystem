@@ -1,0 +1,48 @@
+@model QuanLyCaPheMVC.Models.Ban
+@using QuanLyCaPheMVC.Helpers
+
+@{
+    ViewData["Title"] = "Sửa bàn";
+}
+
+<h2><i class="bi bi-pencil"></i> Sửa bàn</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="MaBan" />
+            
+            <div class="mb-3">
+                <label asp-for="TenBan" class="form-label"></label>
+                <input asp-for="TenBan" class="form-control" />
+                <span asp-validation-for="TenBan" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="TrangThai" class="form-label"></label>
+                <select asp-for="TrangThai" class="form-select">
+                    <option value="trong" selected="@(Model.TrangThai == "trong")">Trống</option>
+                    <option value="dangphucvu" selected="@(Model.TrangThai == "dangphucvu")">Đang phục vụ</option>
+                    <option value="dadat" selected="@(Model.TrangThai == "dadat")">Đã đặt</option>
+                </select>
+                <span asp-validation-for="TrangThai" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Lưu
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

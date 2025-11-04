@@ -1,0 +1,75 @@
+@model IEnumerable<QuanLyCaPheMVC.Models.Ban>
+@using QuanLyCaPheMVC.Helpers
+
+@{
+    ViewData["Title"] = "Gộp bàn";
+    var banViewModels = ViewBag.BanViewModels as List<dynamic>;
+}
+
+<h2><i class="bi bi-arrow-left-right"></i> Gộp bàn</h2>
+<hr />
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (banViewModels == null || !banViewModels.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Không có bàn nào đang phục vụ để gộp.
+    </div>
+}
+else
+{
+    <form asp-action="GopBan" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label for="maBan1" class="form-label">Chọn bàn gốc (sẽ giữ lại)</label>
+                <select name="maBan1" id="maBan1" class="form-select" required>
+                    <option value="">-- Chọn bàn --</option>
+                    @foreach (var item in banViewModels)
+                    {
+                        var ban = item.Ban as QuanLyCaPheMVC.Models.Ban;
+                        var hoaDon = item.HoaDon as QuanLyCaPheMVC.Models.HoaDon;
+                        <option value="@ban.MaBan">@ban.TenBan - HD #@hoaDon.MaHD - @hoaDon.TongTien.ToString("N0") đ</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="maBan2" class="form-label">Chọn bàn cần gộp vào (sẽ trống lại)</label>
+                <select name="maBan2" id="maBan2" class="form-select" required>
+                    <option value="">-- Chọn bàn --</option>
+                    @foreach (var item in banViewModels)
+                    {
+                        var ban = item.Ban as QuanLyCaPheMVC.Models.Ban;
+                        var hoaDon = item.HoaDon as QuanLyCaPheMVC.Models.HoaDon;
+                        <option value="@ban.MaBan">@ban.TenBan - HD #@hoaDon.MaHD - @hoaDon.TongTien.ToString("N0") đ</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-arrow-left-right"></i> Thực hiện Gộp bàn
+            </button>
+            <a asp-action="ChonBan" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </form>
+    <div class="alert alert-warning mt-3">
+        <strong>Lưu ý:</strong>
+        <ul class="mb-0">
+            <li>Khi gộp bàn, tất cả món từ bàn thứ hai sẽ được chuyển sang bàn thứ nhất. Bàn thứ hai sẽ trở về trạng thái "trống".</li>
+            <li>Không thể gộp nếu có món đang được pha chế thực hiện (trạng thái "đang pha").</li>
+            <li>Nếu đơn đã xác nhận, bạn cần xác nhận lại sau khi gộp.</li>
+        </ul>
+    </div>
+}
+

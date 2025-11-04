@@ -1,0 +1,108 @@
+@model QuanLyCaPheMVC.Models.HoaDon
+
+@{
+    ViewData["Title"] = "Tách đơn";
+}
+
+<h2><i class="bi bi-scissors"></i> Tách đơn - Hóa đơn #@Model.MaHD</h2>
+<hr />
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> 
+    <strong>Hướng dẫn:</strong> Chọn các món bạn muốn tách sang hóa đơn mới. Các món còn lại sẽ giữ nguyên trong hóa đơn hiện tại.
+</div>
+
+@if (Model.ChiTietHDs == null || !Model.ChiTietHDs.Any())
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle"></i> Hóa đơn này không có món nào để tách.
+    </div>
+}
+else
+{
+    <form asp-action="TachDon" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="maHD" value="@Model.MaHD" />
+        
+        <div class="card">
+            <div class="card-header">
+                <h5>Bàn: @Model.Ban?.TenBan</h5>
+            </div>
+            <div class="card-body">
+                <h6>Chọn món để tách sang hóa đơn mới:</h6>
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th width="50">Chọn</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ct in Model.ChiTietHDs)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="checkbox" name="maSPs" value="@ct.MaSP" class="form-check-input" />
+                                </td>
+                                <td>@ct.SanPham?.TenSP</td>
+                                <td>@ct.SoLuong</td>
+                                <td>@ct.DonGia.ToString("N0") đ</td>
+                                <td>@((ct.SoLuong * ct.DonGia).ToString("N0")) đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <button type="submit" class="btn btn-warning" onclick="return validateSelection();">
+                <i class="bi bi-scissors"></i> Tách đơn
+            </button>
+            <a asp-action="Details" asp-route-id="@Model.MaHD" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        function validateSelection() {
+            var checkboxes = document.querySelectorAll('input[name="maSPs"]:checked');
+            if (checkboxes.length === 0) {
+                alert('Vui lòng chọn ít nhất một món để tách!');
+                return false;
+            }
+            
+            var allChecked = document.querySelectorAll('input[name="maSPs"]').length;
+            if (checkboxes.length === allChecked) {
+                if (!confirm('Bạn đã chọn tất cả món. Hóa đơn gốc sẽ trống. Bạn có chắc muốn tiếp tục?')) {
+                    return false;
+                }
+            }
+            
+            return confirm('Bạn có chắc muốn tách các món đã chọn sang hóa đơn mới?');
+        }
+    </script>
+}
+

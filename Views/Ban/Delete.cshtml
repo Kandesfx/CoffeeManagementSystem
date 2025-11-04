@@ -1,0 +1,31 @@
+@model QuanLyCaPheMVC.Models.Ban
+@using QuanLyCaPheMVC.Helpers
+
+@{
+    ViewData["Title"] = "Xóa bàn";
+}
+
+<h2><i class="bi bi-trash"></i> Xóa bàn</h2>
+<hr />
+
+<h3>Bạn có chắc chắn muốn xóa bàn này?</h3>
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">Tên bàn</dt>
+        <dd class="col-sm-10">@Model.TenBan</dd>
+        
+        <dt class="col-sm-2">Trạng thái</dt>
+        <dd class="col-sm-10">@StatusHelper.GetBanTrangThaiDisplay(Model.TrangThai)</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="MaBan" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Xóa
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </form>
+</div>
+

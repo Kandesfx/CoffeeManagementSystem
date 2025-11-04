@@ -1,0 +1,139 @@
+@model QuanLyCaPheMVC.Models.HoaDon
+@using QuanLyCaPheMVC.Helpers
+
+@{
+    ViewData["Title"] = "Thanh toán";
+    var chuaXong = Model.ChiTietHDs.Any(c => c.TrangThai != "daxong");
+    var monChuaXong = Model.ChiTietHDs.Where(c => c.TrangThai != "daxong").ToList();
+    var monDaXong = Model.ChiTietHDs.Where(c => c.TrangThai == "daxong").ToList();
+    var tongTienDaXong = monDaXong.Sum(c => c.SoLuong * c.DonGia);
+    var tenCVThanhToan = ViewBag.TenCV as string ?? "";
+    var isThuNganThanhToan = !string.IsNullOrEmpty(tenCVThanhToan) && 
+                             (tenCVThanhToan.Trim().Equals("Thu ngân", StringComparison.OrdinalIgnoreCase) ||
+                              tenCVThanhToan.Trim().Equals("thu ngan", StringComparison.OrdinalIgnoreCase));
+    var isAdminThanhToan = !string.IsNullOrEmpty(tenCVThanhToan) && 
+                           (tenCVThanhToan.Trim().Equals("Admin", StringComparison.OrdinalIgnoreCase) ||
+                            tenCVThanhToan.Trim().Equals("admin", StringComparison.OrdinalIgnoreCase));
+}
+
+<h2><i class="bi bi-credit-card"></i> Thanh toán hóa đơn #@Model.MaHD</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Chi tiết hóa đơn</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Mã hóa đơn:</dt>
+                    <dd class="col-sm-8">#@Model.MaHD</dd>
+                    
+                    <dt class="col-sm-4">Bàn:</dt>
+                    <dd class="col-sm-8">@Model.Ban?.TenBan</dd>
+                    
+                    <dt class="col-sm-4">Người lập:</dt>
+                    <dd class="col-sm-8">@Model.NguoiDung?.HoTen</dd>
+                    
+                    <dt class="col-sm-4">Ngày lập:</dt>
+                    <dd class="col-sm-8">@Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</dd>
+                </dl>
+                
+                <hr />
+                
+                <h5>Chi tiết món</h5>
+                @if (chuaXong)
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        <strong>Không thể thanh toán:</strong> Vẫn còn <strong>@monChuaXong.Count món</strong> chưa pha xong (có <strong>@monDaXong.Count món</strong> đã xong).
+                        <hr />
+                        <strong>Giải pháp:</strong>
+                        <ul class="mb-0">
+                            <li>Đợi pha chế hoàn thành tất cả món, HOẶC</li>
+                            <li><strong>Tách bill</strong> để thanh toán phần món đã xong (tổng: <strong>@tongTienDaXong.ToString("N0") đ</strong>)</li>
+                        </ul>
+                    </div>
+                }
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Trạng thái</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ct in Model.ChiTietHDs)
+                        {
+                            <tr class="@(ct.TrangThai != "daxong" ? "table-warning" : "")">
+                                <td>@ct.SanPham?.TenSP</td>
+                                <td>@ct.SoLuong</td>
+                                <td>@ct.DonGia.ToString("N0") đ</td>
+                                <td>
+                                    <span class="badge @(ct.TrangThai == "dangcho" ? "bg-warning" : ct.TrangThai == "dangpha" ? "bg-info" : "bg-success")">
+                                        @StatusHelper.GetChiTietHDTrangThaiDisplay(ct.TrangThai)
+                                    </span>
+                                </td>
+                                <td>@((ct.SoLuong * ct.DonGia).ToString("N0")) đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="4" class="text-end">Tổng tiền:</th>
+                            <th class="text-danger fs-5">@Model.TongTien.ToString("N0") đ</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Xác nhận thanh toán</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Tổng tiền</label>
+                    <input type="text" class="form-control form-control-lg text-center fw-bold" 
+                           value="@Model.TongTien.ToString("N0") đ" readonly />
+                </div>
+                
+                <form asp-action="ThanhToan" method="post">
+                    <input type="hidden" name="maHD" value="@Model.MaHD" />
+                    @if (chuaXong)
+                    {
+                        <button type="submit" class="btn btn-success w-100 btn-lg" disabled>
+                            <i class="bi bi-x-circle"></i> Chưa thể thanh toán
+                        </button>
+                        <small class="text-muted d-block mt-2">Vui lòng đợi tất cả món pha xong hoặc tách bill</small>
+                        
+                        @if ((isThuNganThanhToan || isAdminThanhToan) && monDaXong.Any())
+                        {
+                            <a asp-action="TachDon" asp-route-id="@Model.MaHD" class="btn btn-warning w-100 mt-2">
+                                <i class="bi bi-scissors"></i> Tách bill (thanh toán @monDaXong.Count món đã xong)
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <button type="submit" class="btn btn-success w-100 btn-lg">
+                            <i class="bi bi-check-circle"></i> Xác nhận thanh toán
+                        </button>
+                    }
+                </form>
+                
+                <a asp-action="Index" class="btn btn-secondary w-100 mt-2">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+

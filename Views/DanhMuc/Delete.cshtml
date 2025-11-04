@@ -1,0 +1,27 @@
+@model QuanLyCaPheMVC.Models.DanhMuc
+
+@{
+    ViewData["Title"] = "Xóa danh mục";
+}
+
+<h2><i class="bi bi-trash"></i> Xóa danh mục</h2>
+<hr />
+
+<h3>Bạn có chắc chắn muốn xóa danh mục này?</h3>
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">Tên danh mục</dt>
+        <dd class="col-sm-10">@Model.TenDM</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="MaDM" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Xóa
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </form>
+</div>
+

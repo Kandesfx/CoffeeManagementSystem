@@ -1,0 +1,128 @@
+@model IEnumerable<QuanLyCaPheMVC.Models.ChiTietHD>
+@using QuanLyCaPheMVC.Helpers
+@using QuanLyCaPheMVC.Models
+@{
+    ViewData["Title"] = "Danh sách món cần pha";
+    var danhSachMon = ViewBag.DanhSachMon as List<PhaCheViewModel>;
+}
+
+<h2><i class="bi bi-cup-straw"></i> Danh sách món cần pha</h2>
+<hr />
+
+@if (danhSachMon == null || !danhSachMon.Any())
+{
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle"></i> 
+        <strong>Không có món nào cần pha</strong>
+        <p class="mb-0 mt-2">Hiện tại không có món nào đang chờ pha chế.</p>
+    </div>
+}
+
+<div class="row">
+    @if (danhSachMon != null && danhSachMon.Any())
+    {
+        @foreach (var mon in danhSachMon)
+        {
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header @(mon.TrangThai == "dangcho" ? "bg-warning" : "bg-primary") text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-cup"></i> @mon.SanPham
+                        <span class="badge bg-light text-dark float-end">Bàn @mon.TenBan</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Trạng thái:</strong> 
+                        <span class="badge @(mon.TrangThai == "dangcho" ? "bg-warning" : mon.TrangThai == "dangpha" ? "bg-info" : "bg-success")">
+                            @StatusHelper.GetChiTietHDTrangThaiDisplay(mon.TrangThai)
+                        </span>
+                    </p>
+                    <p class="mb-2">
+                        <strong>Số lượng:</strong> <span class="badge bg-primary">@mon.TongSoLuong</span>
+                    </p>
+                    <p class="mb-2">
+                        <strong>Hóa đơn:</strong>
+                        @foreach (var ct in mon.ChiTiets)
+                        {
+                            <span class="badge bg-secondary">#@ct.HoaDon.MaHD (@ct.SoLuong)</span>
+                        }
+                    </p>
+                    <small class="text-muted">
+                        Thời gian: @mon.ChiTiets.FirstOrDefault().HoaDon.NgayLap.ToString("HH:mm")
+                    </small>
+                    <div class="mt-3">
+                        @foreach (var ct in mon.ChiTiets)
+                        {
+                            @if (ct.TrangThai == "dangcho")
+                            {
+                                <button class="btn btn-sm btn-warning me-2" onclick="capNhatTrangThai(@ct.MaHD, @ct.MaSP, 'dangpha')">
+                                    <i class="bi bi-play-circle"></i> Bắt đầu pha
+                                </button>
+                                <button class="btn btn-sm btn-danger me-2" onclick="huyPhaChe(@ct.MaHD, @ct.MaSP)" title="Hủy pha chế món này">
+                                    <i class="bi bi-x-circle"></i> Hủy pha chế
+                                </button>
+                            }
+                            else if (ct.TrangThai == "dangpha")
+                            {
+                                <button class="btn btn-sm btn-success me-2" onclick="capNhatTrangThai(@ct.MaHD, @ct.MaSP, 'daxong')">
+                                    <i class="bi bi-check-circle"></i> Hoàn thành
+                                </button>
+                                <button class="btn btn-sm btn-danger me-2" onclick="huyPhaChe(@ct.MaHD, @ct.MaSP)" title="Hủy pha chế món này">
+                                    <i class="bi bi-x-circle"></i> Hủy pha chế
+                                </button>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function capNhatTrangThai(maHD, maSP, trangThaiMoi) {
+            $.ajax({
+                url: '@Url.Action("CapNhatTrangThai", "PhaChe")',
+                type: 'POST',
+                data: { maHD: maHD, maSP: maSP, trangThaiMoi: trangThaiMoi },
+                success: function(result) {
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra');
+                }
+            });
+        }
+
+        function huyPhaChe(maHD, maSP) {
+            if (!confirm('Bạn có chắc muốn hủy pha chế món này? Món sẽ bị xóa khỏi hóa đơn.')) {
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("HuyPhaChe", "PhaChe")',
+                type: 'POST',
+                data: { maHD: maHD, maSP: maSP },
+                success: function(result) {
+                    if (result.success) {
+                        alert(result.message);
+                        location.reload();
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra');
+                }
+            });
+        }
+    </script>
+}
+

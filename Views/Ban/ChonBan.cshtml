@@ -1,0 +1,108 @@
+@model IEnumerable<QuanLyCaPheMVC.Models.Ban>
+@using QuanLyCaPheMVC.Helpers
+
+@{
+    ViewData["Title"] = "Chọn bàn";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-table"></i> Chọn bàn</h2>
+    <div>
+        <a asp-action="GopBan" class="btn btn-warning me-2">
+            <i class="bi bi-arrow-left-right"></i> Gộp bàn
+        </a>
+    </div>
+</div>
+<hr />
+
+<div class="row">
+    @foreach (var ban in Model)
+    {
+        var hoaDonChuaThanhToan = ViewBag.BanViewModels as List<dynamic>;
+        var banInfo = hoaDonChuaThanhToan?.FirstOrDefault(b => b.Ban.MaBan == ban.MaBan);
+        var hoaDon = banInfo?.HoaDon as QuanLyCaPheMVC.Models.HoaDon;
+        var isTrong = ban.TrangThai == "trong";
+        var trangThaiDisplay = StatusHelper.GetBanTrangThaiDisplay(ban.TrangThai);
+        
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 @(isTrong ? "border-success" : "border-warning")">
+                <div class="card-body text-center">
+                    <h4 class="card-title">@ban.TenBan</h4>
+                    <p class="card-text">
+                        @if (isTrong)
+                        {
+                            <span class="badge bg-success fs-6">@trangThaiDisplay</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning fs-6">@trangThaiDisplay</span>
+                        }
+                    </p>
+                    @if (!isTrong && hoaDon != null)
+                    {
+                        <p class="text-muted small mb-2">
+                            Hóa đơn #@hoaDon.MaHD<br />
+                            Tổng: @hoaDon.TongTien.ToString("N0") đ
+                        </p>
+                    }
+                    <div class="d-grid gap-2">
+                        <button class="btn @(isTrong ? "btn-success" : "btn-warning")" 
+                                onclick="chonBan(@ban.MaBan, @(isTrong ? "true" : "false"))">
+                            <i class="bi bi-arrow-right-circle"></i> 
+                            @(isTrong ? "Tạo hóa đơn" : "Xem/Gọi món")
+                        </button>
+                        @if (!isTrong && hoaDon != null)
+                        {
+                            <a asp-action="TachBan" asp-route-id="@ban.MaBan" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-scissors"></i> Tách bàn
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function chonBan(maBan, isTrong) {
+            if (isTrong) {
+                // Tạo hóa đơn mới
+                $.ajax({
+                    url: '@Url.Action("TaoHoaDonTuBan", "HoaDon")',
+                    type: 'POST',
+                    data: { maBan: maBan },
+                    success: function(result) {
+                        if (result.success) {
+                            window.location.href = '@Url.Action("GoiMon", "HoaDon")/' + result.maHD;
+                        } else {
+                            alert(result.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Có lỗi xảy ra');
+                    }
+                });
+            } else {
+                // Xem hóa đơn hiện tại
+                $.ajax({
+                    url: '@Url.Action("TaoHoaDonTuBan", "HoaDon")',
+                    type: 'POST',
+                    data: { maBan: maBan },
+                    success: function(result) {
+                        if (result.success) {
+                            window.location.href = '@Url.Action("GoiMon", "HoaDon")/' + result.maHD;
+                        } else {
+                            alert(result.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Có lỗi xảy ra');
+                    }
+                });
+            }
+        }
+    </script>
+}
+

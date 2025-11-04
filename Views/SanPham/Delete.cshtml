@@ -1,0 +1,36 @@
+@model QuanLyCaPheMVC.Models.SanPham
+
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+}
+
+<h2><i class="bi bi-trash"></i> Xóa sản phẩm</h2>
+<hr />
+
+<h3>Bạn có chắc chắn muốn xóa sản phẩm này?</h3>
+<div>
+    <dl class="row">
+        <dt class="col-sm-2">Tên sản phẩm</dt>
+        <dd class="col-sm-10">@Model.TenSP</dd>
+        
+        <dt class="col-sm-2">Danh mục</dt>
+        <dd class="col-sm-10">@Model.DanhMuc?.TenDM</dd>
+        
+        <dt class="col-sm-2">Giá</dt>
+        <dd class="col-sm-10">@Model.Gia.ToString("N0") đ</dd>
+        
+        <dt class="col-sm-2">Trạng thái</dt>
+        <dd class="col-sm-10">@Model.TrangThai</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="MaSP" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Xóa
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </form>
+</div>
+
